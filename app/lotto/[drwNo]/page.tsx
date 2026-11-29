@@ -49,10 +49,14 @@ export async function generateMetadata({
     ...(isRoundIndexable(draw.drwNo, latestNo)
       ? {}
       : { robots: { index: false, follow: true } }),
-    title: `${draw.drwNo}회 로또 당첨번호 (${draw.drwNoDate})`,
+    title: `${draw.drwNo}회 로또 당첨번호 · 당첨금 실수령액 (${draw.drwNoDate})`,
     description: `제 ${draw.drwNo}회 로또 당첨번호는 ${draw.numbers.join(
       ", "
-    )} + 보너스 ${draw.bonus}. 1등 당첨금과 세후 실수령액까지 한눈에 확인하세요.`,
+    )} + 보너스 ${draw.bonus}. ${
+      draw.firstWinnerCount > 0
+        ? `1등 ${formatKRW(draw.firstWinAmount)}(${draw.firstWinnerCount}명), 세후 실수령액 ${formatKRW(afterTax(draw.firstWinAmount))}.`
+        : "1등 당첨자 없음(이월)."
+    } 2·3등 당첨금과 세금까지 한눈에 확인하세요.`,
     alternates: { canonical: `/lotto/${draw.drwNo}` },
   };
 }
@@ -135,7 +139,13 @@ export default async function DrawDetailPage({
             </dd>
           </div>
           <div className="rounded-lg bg-slate-50 p-4">
-            <dt className="text-slate-500">세금 (약 33%)</dt>
+            <dt className="text-slate-500">
+              세금 (
+              {draw.firstWinAmount > 0
+                ? ((calcTax(draw.firstWinAmount) / draw.firstWinAmount) * 100).toFixed(1)
+                : "0"}
+              %)
+            </dt>
             <dd className="mt-1 text-lg font-bold text-rose-500">
               −{formatKRW(calcTax(draw.firstWinAmount))}
             </dd>
@@ -150,40 +160,47 @@ export default async function DrawDetailPage({
       </section>
 
       {/* 등수별 당첨금 — 1등만이 아니라 2~5등까지 (회차별 실데이터) */}
-      <section className="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-100">
+      <section className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-100 sm:p-6">
         <h2 className="text-lg font-bold">등수별 당첨금</h2>
         <p className="mt-1 text-sm text-slate-500">
-          {draw.drwNo}회 각 등수의 1게임당 당첨금입니다.
+          {draw.drwNo}회 각 등수의 1게임당 당첨금과 세금을 뗀 실수령액입니다.
         </p>
-        <div className="mt-4 overflow-hidden rounded-lg ring-1 ring-slate-100">
-          <table className="w-full text-sm">
+        <div className="mt-4 overflow-x-auto rounded-lg ring-1 ring-slate-100">
+          <table className="w-full text-[13px] sm:text-sm">
             <thead className="bg-slate-50 text-slate-500">
               <tr>
-                <th className="px-4 py-2 text-left font-medium">등수</th>
-                <th className="px-4 py-2 text-left font-medium">조건</th>
-                <th className="px-4 py-2 text-right font-medium">
-                  1게임당 당첨금
+                <th className="px-2 py-2 sm:px-3 text-left font-medium">등수</th>
+                <th className="px-2 py-2 sm:px-3 text-right font-medium whitespace-nowrap">
+                  세전
+                </th>
+                <th className="px-2 py-2 sm:px-3 text-right font-medium whitespace-nowrap">
+                  실수령액
                 </th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
               {[
-                { rank: 1, cond: "번호 6개 일치" },
-                { rank: 2, cond: "번호 5개 + 보너스 일치" },
-                { rank: 3, cond: "번호 5개 일치" },
-                { rank: 4, cond: "번호 4개 일치" },
-                { rank: 5, cond: "번호 3개 일치" },
+                { rank: 1, cond: "6개 일치" },
+                { rank: 2, cond: "5개 + 보너스" },
+                { rank: 3, cond: "5개 일치" },
+                { rank: 4, cond: "4개 일치" },
+                { rank: 5, cond: "3개 일치" },
               ].map(({ rank, cond }) => (
                 <tr key={rank}>
-                  <td className="px-4 py-2 font-semibold">{rank}등</td>
-                  <td className="px-4 py-2 text-slate-500">{cond}</td>
-                  <td className="px-4 py-2 text-right font-medium">
+                  <td className="px-2 py-2 sm:px-3 whitespace-nowrap">
+                    <span className="font-semibold">{rank}등</span>
+                    <span className="block text-xs text-slate-400">{cond}</span>
+                  </td>
+                  <td className="px-2 py-2 sm:px-3 text-right font-medium whitespace-nowrap">
                     {formatKRW(prizes[rank])}
                     {rank === 1 && (
-                      <span className="ml-1 text-xs text-slate-400">
-                        ({draw.firstWinnerCount}명)
+                      <span className="block text-xs text-slate-400">
+                        {draw.firstWinnerCount}명
                       </span>
                     )}
+                  </td>
+                  <td className="px-2 py-2 sm:px-3 text-right font-semibold whitespace-nowrap text-indigo-600">
+                    {formatKRW(afterTax(prizes[rank]))}
                   </td>
                 </tr>
               ))}
@@ -192,8 +209,16 @@ export default async function DrawDetailPage({
         </div>
         <p className="mt-3 text-xs text-slate-400">
           1·2·3등은 판매액과 당첨자 수에 따라 회차마다 달라지고, 4등(5만원)·
-          5등(5천원)은 고정입니다. 4·5등은 200만원 이하라 비과세로 전액
-          지급됩니다.
+          5등(5천원)은 고정입니다. 200만원 이하는 비과세, 3억원 이하는 22%, 3억원
+          초과분은 33%를 뗍니다. 금액대별 세후 금액은{" "}
+          <Link href="/calc/prize-table" className="text-indigo-600 hover:underline">
+            로또 당첨금 실수령액 표
+          </Link>
+          , 세금 계산 방법은{" "}
+          <Link href="/guide/lotto-tax" className="text-indigo-600 hover:underline">
+            로또 세금·실수령액 총정리
+          </Link>
+          에서 볼 수 있어요.
         </p>
       </section>
 

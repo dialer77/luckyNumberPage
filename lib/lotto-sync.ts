@@ -216,6 +216,7 @@ export function revalidateLottoPages(added: number[]) {
     "/lotto/my",
     "/lotto/trends",
     "/lotto/what-if",
+    "/calc/prize",
     "/stats",
     "/sitemap.xml",
     "/rss.xml",

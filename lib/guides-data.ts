@@ -483,10 +483,10 @@ export const DATA_GUIDES: Guide[] = [
   {
     slug: "lotto-no-winner-draws",
     emoji: "🔁",
-    title: "로또 1등이 안 나온 회차는 단 14번 — 2011년 이후 매주 1등이 나오는 이유",
+    title: "로또 1등 없는 회차(이월) 14번 총정리 — 이월 다음 회차 1등은 얼마였나",
     description:
-      "1,249회 중 1등이 나오지 않은 회차는 14번뿐이고, 마지막은 2011년 463회입니다. 이월 회차 14개와 다음 회차 결과를 정리하고, 요즘은 왜 1등이 꼭 나오는지 계산해 봤습니다.",
-    updated: "2026-11-11",
+      "로또 1등 당첨자가 없어 당첨금이 이월된 회차 14개를 판매액, 다음 회차 1등 인원·금액과 함께 표로 정리했습니다. 이월 뒤 1등이 407억까지 커진 회차, 2011년 이후 이월이 사라진 이유도 계산해 봤습니다.",
+    updated: "2026-11-29",
     sections: [
       {
         p: [
@@ -549,5 +549,10 @@ export const DATA_GUIDES: Guide[] = [
       { h: "데이터 기준", p: [DATA_NOTE] },
     ],
     cta: { href: "/lotto/list", label: "회차별 당첨번호 전체보기 →" },
+    links: [
+      { href: "/lotto/trends", label: "회차별 추이 대시보드", desc: "1등 당첨금·당첨자 수·판매액 그래프" },
+      { href: "/lotto/what-if", label: "내 번호로 1회부터 샀다면?", desc: "역대 전 회차로 계산한 당첨 성적" },
+      { href: "/calc/prize-table", label: "로또 당첨금 실수령액 표", desc: "1등 금액별 세후 실수령액" },
+    ],
   },
 ];

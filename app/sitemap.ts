@@ -38,6 +38,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/lotto/list": latestDrawDate,
     "/lotto/trends": latestDrawDate,
     "/lotto/what-if": latestDrawDate,
+    "/calc/prize": latestDrawDate,
     "/stats": latestDrawDate,
     "/about": new Date("2026-11-24"),
     "/calc/salary-table": new Date("2026-11-24"),

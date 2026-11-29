@@ -24,16 +24,17 @@ export type Guide = {
   updated: string; // YYYY-MM-DD
   sections: GuideSection[];
   cta?: { href: string; label: string }; // 관련 도구로 유도
+  links?: { href: string; label: string; desc?: string }[]; // 본문과 이어지는 사이트 안 페이지(계산기·표·회차)
 };
 
 const BASE_GUIDES: Guide[] = [
   {
     slug: "lotto-tax",
     emoji: "🧾",
-    title: "로또 당첨금 세금과 실수령액 완벽 정리",
+    title: "로또 세금·실수령액 총정리 — 1등·2등·3등 실제로 얼마 받나",
     description:
-      "로또 1등에 당첨되면 세금은 얼마나 뗄까? 3억 기준 세율과 200만원 비과세 기준, 실제 회차 당첨금으로 계산한 세후 실수령액, 수령 방법까지 정리했습니다.",
-    updated: "2026-11-11",
+      "로또 1등 20억이면 세금 6억, 손에 쥐는 돈은 13억대입니다. 3억 기준 22%·33% 세율과 200만원 비과세 기준, 실제 회차 1·2·3등 당첨금의 세후 실수령액, 수령 방법까지 정리했습니다.",
+    updated: "2026-11-29",
     sections: [
       {
         p: [
@@ -144,6 +145,11 @@ const BASE_GUIDES: Guide[] = [
       },
     ],
     cta: { href: "/calc/prize", label: "당첨금 실수령액 계산기 →" },
+    links: [
+      { href: "/calc/prize-table", label: "2026 로또 당첨금 실수령액 표", desc: "1억~100억 세후 금액과 실효세율을 한 표로" },
+      { href: "/calc/prize", label: "당첨금 실수령액 계산기", desc: "이번 회차 1·2·3등 실수령액과 원하는 금액 계산" },
+      { href: "/lotto", label: "최신 회차 당첨번호", desc: "이번 주 1등 당첨금과 세후 금액" },
+    ],
   },
   {
     slug: "compound-interest",

@@ -181,6 +181,25 @@ export default async function GuidePage({
         ))}
       </div>
 
+      {g.links && g.links.length > 0 && (
+        <section className="space-y-2">
+          <h2 className="text-sm font-semibold text-slate-500">이어서 볼 페이지</h2>
+          <ul className="space-y-2">
+            {g.links.map((l) => (
+              <li key={l.href}>
+                <Link
+                  href={l.href}
+                  className="block rounded-lg bg-indigo-50/60 p-3 text-sm ring-1 ring-indigo-100 hover:ring-indigo-300"
+                >
+                  <span className="font-medium text-indigo-700">{l.label} →</span>
+                  {l.desc && <span className="mt-0.5 block text-xs text-slate-500">{l.desc}</span>}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
       {g.cta && (
         <Link
           href={g.cta.href}

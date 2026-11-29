@@ -2,14 +2,19 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import PrizeCalculator from "../PrizeCalculator";
 import Faq from "../../components/Faq";
+import { calcTax, afterTax, formatKRW } from "@/lib/lotto-data";
+import { getLiveLatest } from "@/lib/lotto-live";
 
 export const metadata: Metadata = {
-  title: "당첨금 실수령액 계산기 — 복권 세금 계산",
+  title: "로또 실수령액 계산기 — 이번 회차 1·2·3등 세금과 실수령액",
   description:
-    "로또·복권 당첨금의 세금과 세후 실수령액을 계산합니다. 3억원 이하 22%, 초과분 33% 기준.",
-  keywords: ["당첨금 실수령액", "로또 세금 계산기", "복권 세금", "로또 실수령"],
+    "로또·복권 당첨금의 세금과 세후 실수령액을 계산합니다. 이번 주 로또 1·2·3등 당첨금의 실수령액을 바로 보여 주고, 3억원 이하 22%·초과분 33%·200만원 비과세 기준으로 원하는 금액을 계산할 수 있습니다.",
+  keywords: ["로또 실수령액 계산기", "로또 세금 계산기", "이번주 로또 실수령액", "당첨금 실수령액", "복권 세금", "로또 3등 실수령액"],
   alternates: { canonical: "/calc/prize" },
 };
+
+// 이번 회차 표는 최신 회차(Upstash 실데이터)로 그린다. 새 회차가 저장되면 lib/lotto-sync.ts 가 이 경로도 다시 그린다.
+export const revalidate = 3600;
 
 // 아래 예시·FAQ의 금액은 lib/lotto-data.ts의 calcTax/afterTax로 계산한 값입니다.
 // 세율이나 calcTax가 바뀌면 이 숫자들도 다시 계산해 고치세요.
@@ -47,7 +52,16 @@ const EXAMPLES = [
   { rank: "3등 (3,550명)", gross: "133만 1,016원", tax: "0원", net: "133만 1,016원" },
 ];
 
-export default function PrizeCalcPage() {
+export default async function PrizeCalcPage() {
+  const latest = await getLiveLatest();
+  const latestRows = [
+    { rank: "1등", note: `${latest.firstWinnerCount}명`, gross: latest.firstWinAmount },
+    { rank: "2등", note: "", gross: latest.prize2 },
+    { rank: "3등", note: "", gross: latest.prize3 },
+    { rank: "4등", note: "고정", gross: 50_000 },
+    { rank: "5등", note: "고정", gross: 5_000 },
+  ];
+  const firstRate = latest.firstWinAmount > 0 ? calcTax(latest.firstWinAmount) / latest.firstWinAmount : 0;
   const card =
     "rounded-2xl bg-white p-5 text-sm leading-relaxed text-slate-600 shadow-sm ring-1 ring-slate-100";
   const h2 = "text-base font-bold text-slate-800";
@@ -58,6 +72,59 @@ export default function PrizeCalcPage() {
         ← 머니계산기
       </Link>
       <PrizeCalculator />
+
+      {/* 이번 회차 — 최신 회차 실데이터 */}
+      <section className={card}>
+        <h2 className={h2}>
+          이번 회차 실수령액 — 제{latest.drwNo}회({latest.drwNoDate})
+        </h2>
+        <p className="mt-2">
+          {latest.drwNo}회 1등은 1게임당 {formatKRW(latest.firstWinAmount)}이고, 세금{" "}
+          {formatKRW(calcTax(latest.firstWinAmount))}(실효세율 {(firstRate * 100).toFixed(1)}%)을
+          떼면 손에 쥐는 돈은 <b>{formatKRW(afterTax(latest.firstWinAmount))}</b>입니다.
+        </p>
+        <div className="mt-3 overflow-x-auto rounded-lg ring-1 ring-slate-100">
+          <table className="w-full text-sm">
+            <thead className="bg-slate-50 text-slate-500">
+              <tr>
+                <th className="px-3 py-2 text-left font-medium">등수</th>
+                <th className="px-3 py-2 text-right font-medium">실수령액</th>
+                <th className="px-3 py-2 text-right font-medium">세전</th>
+                <th className="px-3 py-2 text-right font-medium">세금</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100">
+              {latestRows.map((r) => (
+                <tr key={r.rank}>
+                  <td className="whitespace-nowrap px-3 py-2 font-medium text-slate-700">
+                    {r.rank}
+                    {r.note && <span className="ml-1 text-xs text-slate-400">({r.note})</span>}
+                  </td>
+                  <td className="whitespace-nowrap px-3 py-2 text-right font-semibold tabular-nums text-indigo-600">
+                    {formatKRW(afterTax(r.gross))}
+                  </td>
+                  <td className="whitespace-nowrap px-3 py-2 text-right tabular-nums">{formatKRW(r.gross)}</td>
+                  <td className="whitespace-nowrap px-3 py-2 text-right tabular-nums text-rose-500">
+                    {calcTax(r.gross) > 0 ? `−${formatKRW(calcTax(r.gross))}` : "비과세"}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p className="mt-2 text-xs text-slate-400">
+          1게임당 금액 기준. 매주 토요일 추첨 결과가 나오면 자동으로 새 회차로 바뀝니다. 회차 상세는{" "}
+          <Link href={`/lotto/${latest.drwNo}`} className={link}>
+            {latest.drwNo}회 당첨번호
+          </Link>
+          , 금액대별 세후 금액은{" "}
+          <Link href="/calc/prize-table" className={link}>
+            로또 당첨금 실수령액 표
+          </Link>
+          에서 볼 수 있어요.
+        </p>
+      </section>
+
       <div className={card}>
         <p>
           로또·복권 당첨금은 &lsquo;기타소득&rsquo;으로 분류되어 세금이
