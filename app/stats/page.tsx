@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import NumberBall from "../components/NumberBall";
 import Faq from "../components/Faq";
-import { getLiveRecent, computeFrequency } from "@/lib/lotto-live";
+import StatsDashboard from "./StatsDashboard";
+import { getAllLiveDraws, computeFrequency } from "@/lib/lotto-live";
+import { gapsByNumber, toMini } from "@/lib/lotto-stats";
 
 const FAQ = [
   {
@@ -11,11 +12,19 @@ const FAQ = [
   },
   {
     q: "출현 통계는 몇 회차 기준인가요?",
-    a: "이 페이지는 가장 최근 50개 회차를 기준으로 각 번호(1~45)가 당첨번호로 몇 번 나왔는지 집계하며, 새 회차가 추가되면 가장 오래된 회차가 빠집니다. 표본 구간이 짧으면 편차가 커 보일 수 있으니, 특정 번호가 많거나 적게 나온 것도 우연일 가능성이 큽니다. 1회부터의 전 회차 흐름은 회차별 추이 대시보드에서 볼 수 있습니다.",
+    a: "출현 횟수·구간별 출현·타점 패턴표는 최근 10·20·50·100회 중에서 고를 수 있고 기본은 50회입니다. 새 회차가 추가되면 가장 오래된 회차가 빠집니다. '오래 안 나온 번호'와 미출현 기간만은 1회부터 전 회차 기준입니다. 표본 구간이 짧으면 편차가 커 보일 수 있으니, 특정 번호가 많거나 적게 나온 것도 우연일 가능성이 큽니다. 1회부터의 전 회차 흐름은 회차별 추이 대시보드에서 볼 수 있습니다.",
   },
   {
     q: "'뜨거운 번호'와 '차가운 번호'가 뭔가요?",
     a: "흔히 최근에 자주 나온 번호를 뜨거운(hot) 번호, 오랫동안 안 나온 번호를 차가운(cold) 번호라고 부릅니다. 번호 선택의 재미 요소일 뿐 확률적 우위는 없습니다.",
+  },
+  {
+    q: "오래 안 나온 번호는 곧 나오나요?",
+    a: "아닙니다. 어떤 번호가 수십 회 동안 안 나왔어도 다음 회차에 나올 확률은 다른 번호와 똑같이 45분의 6입니다. 추첨기는 지난 결과를 기억하지 않습니다. '오래 안 나온 번호'는 지난 기록을 정리한 것일 뿐, 나올 차례를 뜻하지 않습니다.",
+  },
+  {
+    q: "타점 패턴표는 어떻게 보나요?",
+    a: "가로가 1~45번, 세로가 회차입니다(맨 위가 최신 회차). 그 회차 당첨번호 자리에 공 색깔 점을, 보너스 번호 자리에 빈 원을 찍었습니다. 세로로 점이 몰린 줄은 그 기간에 자주 나온 번호, 비어 있는 줄은 안 나온 번호입니다. 무작위 추첨에서도 이런 뭉침과 빈칸은 자연스럽게 생깁니다.",
   },
   {
     q: "보너스 번호도 통계에 포함되나요?",
@@ -24,19 +33,23 @@ const FAQ = [
 ];
 
 export const metadata: Metadata = {
-  title: "로또 번호별 출현 횟수 통계 — 최근 50회 많이 나온 번호",
+  title: "로또 번호 통계 — 최근 많이 나온 번호·안 나온 번호·타점 패턴표",
   description:
-    "로또 1~45번 각 번호가 최근 50회 동안 당첨번호로 몇 번 나왔는지 많이 나온 순으로 정리했습니다. 매주 추첨 후 자동 갱신되며, 통계를 볼 때 알아둘 확률의 원리도 함께 안내합니다.",
+    "최근 10·20·50·100회 로또 당첨번호로 많이 나온 번호, 안 나온 번호, 오래 안 나온 번호(미출현 기간), 구간별 출현과 회차별 타점 패턴표를 한눈에 봅니다. 매주 추첨 후 자동 갱신됩니다.",
+  keywords: ["로또 번호 통계", "로또 많이 나온 번호", "로또 미출현 번호", "로또 안 나온 번호", "로또 패턴표", "최근 로또 당첨번호"],
   alternates: { canonical: "/stats" },
 };
 
 export const revalidate = 3600;
 
 export default async function StatsPage() {
-  const draws = await getLiveRecent(50);
+  // 전 회차(Upstash mget)를 받아 최근 100회는 화면으로, 전체는 미출현 기간 계산에 쓴다.
+  const all = (await getAllLiveDraws()).slice().sort((a, b) => b.drwNo - a.drwNo); // 최신순
+  const recent = all.slice(0, 100).map(toMini);
+  const gaps = gapsByNumber(all.map(toMini));
+  const draws = all.slice(0, 50);
   const freq = computeFrequency(draws);
   const totalDraws = draws.length;
-  const maxCount = Math.max(...freq.map((f) => f.count), 1); // 막대 비율 계산용
 
   // 읽는 법 섹션용: 번호당 평균 출현 횟수와 최다·최소 번호(동률이면 모두 표시)
   const expected = ((totalDraws * 6) / 45).toFixed(1);
@@ -54,33 +67,18 @@ export default async function StatsPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold">로또 번호별 출현 통계</h1>
+        <h1 className="text-2xl font-bold">로또 번호 통계</h1>
         <p className="mt-1 text-sm text-slate-500">
-          최근 {totalDraws}개 회차 기준, 많이 나온 번호 순으로 정렬했습니다.
-          각 추첨은 서로 독립적이므로 참고용으로 확인하세요.
+          최근 당첨번호로 많이 나온 번호, 안 나온 번호, 구간별 출현과 회차별 타점을 정리했습니다.
+          제{all[0]?.drwNo}회까지 반영, 매주 추첨 후 자동 갱신됩니다.
+        </p>
+        <p className="mt-2 rounded-lg bg-amber-50 px-3 py-2 text-xs leading-relaxed text-amber-800 ring-1 ring-amber-100">
+          지난 기록을 정리한 자료입니다. 매 추첨은 서로 독립적이라, 많이 나온 번호든 오래 안 나온
+          번호든 다음 회차에 나올 확률은 모두 같습니다.
         </p>
       </div>
 
-      <ul className="space-y-2">
-        {freq.map(({ number, count }) => (
-          <li
-            key={number}
-            className="flex items-center gap-3 rounded-lg bg-white p-2 pr-4 shadow-sm ring-1 ring-slate-100"
-          >
-            <NumberBall n={number} size="sm" />
-            {/* 출현 횟수를 막대로 시각화 */}
-            <div className="h-3 flex-1 overflow-hidden rounded-full bg-slate-100">
-              <div
-                className="h-full rounded-full bg-indigo-500"
-                style={{ width: `${(count / maxCount) * 100}%` }}
-              />
-            </div>
-            <span className="w-10 shrink-0 text-right text-sm tabular-nums text-slate-500">
-              {count}회
-            </span>
-          </li>
-        ))}
-      </ul>
+      <StatsDashboard recent={recent} gaps={gaps} />
 
       {/* 통계 읽는 법과 한계 — 콘텐츠 보강 + 확률 오해 방지 */}
       <section className="rounded-2xl bg-white p-5 text-sm leading-relaxed text-slate-600 shadow-sm ring-1 ring-slate-100">
@@ -88,8 +86,8 @@ export default async function StatsPage() {
           이 통계를 읽는 법과 한계
         </h2>
         <p className="mt-2">
-          위 표는 최근 {totalDraws}개 회차의 당첨번호 6개(보너스 번호 제외)를
-          번호별로 센 것입니다. 모두 {(totalDraws * 6).toLocaleString()}개 번호가
+          기본으로 보이는 최근 {totalDraws}개 회차의 당첨번호 6개(보너스 번호 제외)를
+          번호별로 세 보면, 모두 {(totalDraws * 6).toLocaleString()}개 번호가
           나왔으니 번호 하나당 평균은 약 {expected}회이고, 이번 집계에서 가장 많이
           나온 번호는 {topNums}번({top.count}회), 가장 적게 나온 번호는{" "}
           {bottomNums}번({bottom.count}회)입니다.

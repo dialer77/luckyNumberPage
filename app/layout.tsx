@@ -103,7 +103,7 @@ export default function RootLayout({
             {/* 검색 유입 1위 페이지로 가는 사이트 전역 링크 */}
             <div className="flex flex-wrap gap-x-4 gap-y-1">
               <Link href="/lotto/list" className="hover:text-indigo-600">회차별 당첨번호 전체보기</Link>
-              <Link href="/stats" className="hover:text-indigo-600">번호 출현 통계</Link>
+              <Link href="/stats" className="hover:text-indigo-600">번호 통계·타점</Link>
               <Link href="/guide" className="hover:text-indigo-600">가이드</Link>
             </div>
             <p className="text-xs leading-relaxed text-slate-400">

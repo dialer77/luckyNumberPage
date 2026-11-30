@@ -5,7 +5,7 @@
 // 마크 규칙(dataviz): 2px 라인 · 얇은 마크 · 낮은 대비 그리드 · 단일 시리즈 →
 // 범례 없이 제목이 시리즈를 지칭 · 호버 크로스헤어+툴팁 기본 제공.
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 export type TrendPoint = { drwNo: number; date: string; value: number };
 type Fmt = "krw" | "count" | "sum";
@@ -29,16 +29,13 @@ function axisLabel(v: number, mode: Fmt): string {
   if (mode === "krw") {
     if (v >= 100_000_000) return `${(v / 100_000_000).toFixed(1)}억`;
     if (v >= 10_000) return `${Math.round(v / 10_000)}만`;
-    return `${v}`;
+    return `${Math.round(v)}`;
   }
-  return v.toLocaleString();
+  return Math.round(v).toLocaleString();
 }
 
-const W = 800;
-const H = 260;
-const PAD = { l: 52, r: 16, t: 14, b: 26 };
-const PLOT_W = W - PAD.l - PAD.r;
-const PLOT_H = H - PAD.t - PAD.b;
+// 그래프는 실제 화면 폭(px)에 맞춰 그린다 → 휴대폰에서도 축 글자가 실제 크기로 보인다.
+const PAD = { l: 48, r: 12, t: 14, b: 26 };
 
 export default function TrendChart({
   data,
@@ -55,6 +52,20 @@ export default function TrendChart({
 }) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const [hi, setHi] = useState<number | null>(null);
+  const [W, setW] = useState(800); // 서버 렌더 기본값, 마운트 뒤 실제 폭으로 바뀜
+
+  useEffect(() => {
+    const el = wrapRef.current;
+    if (!el) return;
+    const ro = new ResizeObserver(([entry]) => setW(Math.max(280, Math.round(entry.contentRect.width))));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
+  const narrow = W < 500;
+  const H = narrow ? 200 : 260;
+  const PLOT_W = W - PAD.l - PAD.r;
+  const PLOT_H = H - PAD.t - PAD.b;
 
   const n = data.length;
   const vals = data.map((d) => d.value);
@@ -81,7 +92,8 @@ export default function TrendChart({
   const ticks = 4;
   const yTicks = Array.from({ length: ticks + 1 }, (_, i) => yMin + ((yMax - yMin) * i) / ticks);
   // x 라벨: 시작/중간들/끝 (최대 6개)
-  const xTickIdx = Array.from({ length: 6 }, (_, i) => Math.round((i / 5) * (n - 1)));
+  const xTicks = narrow ? 4 : 6;
+  const xTickIdx = Array.from({ length: xTicks }, (_, i) => Math.round((i / (xTicks - 1)) * (n - 1)));
 
   const gid = `area-${format}`;
 
@@ -178,6 +190,12 @@ export default function TrendChart({
           strokeLinejoin="round"
           strokeLinecap="round"
         />
+
+        {/* 회차가 적을 때는 회차마다 점을 찍어 하나씩 구분되게 */}
+        {n <= 60 &&
+          vals.map((v, i) => (
+            <circle key={i} cx={x(i)} cy={y(v)} r={n <= 30 ? 3 : 2.2} fill={accent} />
+          ))}
 
         {/* 호버 크로스헤어 + 마커 */}
         {hovered && (

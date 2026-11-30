@@ -16,7 +16,7 @@ export const metadata: Metadata = {
 const HIGHLIGHTS = [
   { href: "/lotto/list", emoji: "📜", title: "회차별 당첨번호", desc: "1회부터 최신회까지 번호로 검색·조회" },
   { href: "/lotto/trends", emoji: "📈", title: "회차별 추이 대시보드", desc: "역대 당첨금·당첨자·번호합 그래프" },
-  { href: "/stats", emoji: "📊", title: "번호 출현 통계", desc: "어떤 번호가 자주 나왔는지 한눈에" },
+  { href: "/stats", emoji: "📊", title: "번호 통계·타점 패턴표", desc: "많이·안 나온 번호와 회차별 타점 한눈에" },
   { href: "/calc/prize", emoji: "🧾", title: "당첨금 실수령 계산기", desc: "세금 떼고 실제로 받는 금액" },
   { href: "/calc/take-home", emoji: "💵", title: "연봉 실수령액 계산기", desc: "4대보험·세금 뗀 월급" },
   { href: "/invest", emoji: "📉", title: "그때샀으면", desc: "그때 주식·코인 샀으면 지금 얼마?" },

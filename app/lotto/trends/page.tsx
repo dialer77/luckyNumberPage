@@ -1,15 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import TrendChart, { type TrendPoint } from "./TrendChart";
+import TrendsDashboard, { type TrendRow } from "./TrendsDashboard";
 import Faq from "../../components/Faq";
 import { getAllLiveDraws, computeFrequency } from "@/lib/lotto-live";
-import { formatKRW, DRAW_BASELINE } from "@/lib/lotto-data";
+import { DRAW_BASELINE } from "@/lib/lotto-data";
 import { SITE } from "@/lib/brand";
 
 export const metadata: Metadata = {
   title: "회차별 당첨금·당첨자 추이 — 전 회차 데이터 대시보드",
   description:
-    "역대 로또 1등 당첨금, 1등 당첨자 수, 당첨번호 합계가 회차에 따라 어떻게 변해왔는지 그래프로 확인하세요. 전 회차 데이터를 집계한 시각 대시보드입니다.",
+    "로또 1등 당첨금, 1등 당첨자 수, 당첨번호 합계가 회차에 따라 어떻게 변해왔는지 그래프로 확인하세요. 최근 6개월·1년·2년·5년·10년·전체 또는 원하는 회차 구간을 골라 볼 수 있습니다.",
   keywords: ["로또 당첨금 추이", "로또 통계", "1등 당첨금 그래프", "로또 당첨자 수", "당첨번호 합계"],
   alternates: { canonical: "/lotto/trends" },
 };
@@ -33,33 +33,18 @@ const FAQ = [
 ];
 
 export default async function TrendsPage() {
-  const draws = await getAllLiveDraws(); // 회차 오름차순
+  // 회차 오름차순(예시 데이터 폴백은 최신순이라 항상 정렬)
+  const draws = (await getAllLiveDraws()).slice().sort((a, b) => a.drwNo - b.drwNo);
 
-  // 시리즈 데이터 구성
-  const prizePts: TrendPoint[] = draws.map((d) => ({
-    drwNo: d.drwNo,
-    date: d.drwNoDate,
-    value: d.firstWinAmount,
-  }));
-  const winnerPts: TrendPoint[] = draws.map((d) => ({
-    drwNo: d.drwNo,
-    date: d.drwNoDate,
-    value: d.firstWinnerCount,
-  }));
-  const sumPts: TrendPoint[] = draws.map((d) => ({
-    drwNo: d.drwNo,
-    date: d.drwNoDate,
-    value: d.numbers.reduce((s, n) => s + n, 0),
-  }));
-
+  // 화면(기간 선택·그래프)에 넘길 가벼운 배열: [회차, 추첨일, 1등 당첨금, 1등 당첨자, 번호 합계]
+  const rows: TrendRow[] = draws.map((d) => [
+    d.drwNo,
+    d.drwNoDate,
+    d.firstWinAmount,
+    d.firstWinnerCount,
+    d.numbers.reduce((s, n) => s + n, 0),
+  ]);
   const total = draws.length;
-  const avgPrize = Math.round(
-    prizePts.reduce((s, p) => s + p.value, 0) / (total || 1)
-  );
-  const avgWinner =
-    Math.round((winnerPts.reduce((s, p) => s + p.value, 0) / (total || 1)) * 10) / 10;
-  const maxPrize = prizePts.reduce((a, b) => (b.value > a.value ? b : a), prizePts[0]);
-  const maxWinner = winnerPts.reduce((a, b) => (b.value > a.value ? b : a), winnerPts[0]);
 
   // 읽는 법 섹션용: 전 회차 번호별 출현 횟수(보너스 제외), 최다·최소 번호(동률이면 모두 표시)
   const freq = computeFrequency(draws);
@@ -100,92 +85,20 @@ export default async function TrendsPage() {
         </Link>
         <h1 className="mt-2 text-2xl font-bold">회차별 추이 대시보드</h1>
         <p className="mt-1 text-sm text-slate-500">
-          전 회차 데이터를 집계했습니다. 그래프 위에 마우스를 올리면(모바일은
-          터치) 해당 회차의 값을 볼 수 있어요.
+          제1회부터 제{rows[rows.length - 1]?.[0]}회까지 전 회차 데이터입니다. 기본은 최근 1년(52회)이고,
+          기간 버튼으로 넓히거나 원하는 회차 구간을 직접 고를 수 있어요. 그래프 위에 마우스를
+          올리면(모바일은 터치) 해당 회차의 값이 보입니다.
         </p>
       </div>
 
-      {/* 요약 통계 타일 */}
-      <dl className="grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
-        <div className="rounded-xl bg-white p-4 shadow-sm ring-1 ring-slate-100">
-          <dt className="text-slate-500">집계 회차</dt>
-          <dd className="mt-1 text-lg font-bold">{total.toLocaleString()}회</dd>
-        </div>
-        <div className="rounded-xl bg-white p-4 shadow-sm ring-1 ring-slate-100">
-          <dt className="text-slate-500">평균 1등 당첨금</dt>
-          <dd className="mt-1 text-lg font-bold">{formatKRW(avgPrize)}</dd>
-        </div>
-        <div className="rounded-xl bg-indigo-50 p-4 shadow-sm ring-1 ring-indigo-100">
-          <dt className="text-slate-500">역대 최고 1등 당첨금</dt>
-          <dd className="mt-1 text-lg font-bold text-indigo-600">
-            {formatKRW(maxPrize.value)}
-          </dd>
-          <dd className="text-xs text-slate-400">{maxPrize.drwNo}회</dd>
-        </div>
-        <div className="rounded-xl bg-white p-4 shadow-sm ring-1 ring-slate-100">
-          <dt className="text-slate-500">평균 1등 당첨자</dt>
-          <dd className="mt-1 text-lg font-bold">{avgWinner}명</dd>
-        </div>
-      </dl>
-
-      {/* 차트 1: 1등 당첨금 */}
-      <section className="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-100">
-        <h2 className="text-base font-bold text-slate-800">
-          1등 1게임당 당첨금 추이
-        </h2>
-        <p className="mt-1 text-xs text-slate-500">
-          회차별 1등 1인 당첨금. 이월·판매액에 따라 큰 폭으로 변동합니다.
-          점선은 전체 평균({formatKRW(avgPrize)}).
-        </p>
-        <div className="mt-3">
-          <TrendChart
-            data={prizePts}
-            format="krw"
-            baseline={{ value: avgPrize, label: "평균" }}
-          />
-        </div>
-      </section>
-
-      {/* 차트 2: 1등 당첨자 수 */}
-      <section className="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-100">
-        <h2 className="text-base font-bold text-slate-800">1등 당첨자 수 추이</h2>
-        <p className="mt-1 text-xs text-slate-500">
-          회차별 1등 당첨자 수. 당첨자가 많을수록 1인당 당첨금은 줄어듭니다.
-          최다는 {maxWinner.drwNo}회 {maxWinner.value}명. 점선은 평균({avgWinner}명).
-        </p>
-        <div className="mt-3">
-          <TrendChart
-            data={winnerPts}
-            format="count"
-            accent="#0ea5e9"
-            baseline={{ value: avgWinner, label: "평균" }}
-          />
-        </div>
-      </section>
-
-      {/* 차트 3: 당첨번호 합계 */}
-      <section className="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-100">
-        <h2 className="text-base font-bold text-slate-800">당첨번호 합계 추이</h2>
-        <p className="mt-1 text-xs text-slate-500">
-          회차별 당첨번호 6개의 합계. 점선은 이론상 평균({DRAW_BASELINE.sum}).
-          대부분 100~170 사이에 분포합니다.
-        </p>
-        <div className="mt-3">
-          <TrendChart
-            data={sumPts}
-            format="sum"
-            accent="#10b981"
-            baseline={{ value: DRAW_BASELINE.sum, label: `이론 평균 ${DRAW_BASELINE.sum}` }}
-          />
-        </div>
-      </section>
+      <TrendsDashboard rows={rows} />
 
       {/* 해설: 읽는 법과 한계 */}
       <section className="rounded-2xl bg-white p-5 text-sm leading-relaxed text-slate-600 shadow-sm ring-1 ring-slate-100">
         <h2 className="text-base font-bold text-slate-800">이 통계를 읽는 법과 한계</h2>
         <p className="mt-2">
-          위 그래프와 숫자는 제1회(2002년 12월 7일)부터 저장된 전 회차{" "}
-          {total.toLocaleString()}회를 기준으로 합니다. 1등 당첨금은 &lsquo;정해진
+          위 그래프는 고른 기간만 보여 주고, 이 설명의 숫자는 제1회(2002년 12월 7일)부터 전 회차{" "}
+          {total.toLocaleString()}회 기준입니다. 1등 당첨금은 &lsquo;정해진
           상금&rsquo;이 아니라 그 회차 판매액과 당첨자 수로 결정되므로, 큰 봉우리는
           대개 이월(당첨자 0)이 있었거나 당첨자가 적었던 회차입니다. 당첨자 수가
           갈수록 늘어나는 흐름은 판매량이 늘어난 결과입니다(
@@ -196,8 +109,8 @@ export default async function TrendsPage() {
         </p>
         <p className="mt-2">
           초기(2002~2004년)는 1게임 가격이 2,000원이었고(2004년 8월부터 1,000원)
-          이월도 잦아 당첨금이 지금보다 훨씬 컸습니다. 위의 평균 1등 당첨금도 이
-          시기의 큰 금액에 끌려 올라가 있어 요즘 회차의 보통 수준보다 높고, 모든
+          이월도 잦아 당첨금이 지금보다 훨씬 컸습니다. 그래서 평균 1등 당첨금은 이
+          시기의 큰 금액에 끌려 올라가서, &lsquo;전체&rsquo;로 보면 평균이 요즘 회차의 보통 수준보다 높게 나옵니다. 모든
           금액은 물가를 반영하지 않은 명목 금액입니다(
           <Link href="/guide/lotto-biggest-smallest-jackpots" className="text-indigo-600 hover:underline">
             1등 당첨금 최고·최저 TOP 10
