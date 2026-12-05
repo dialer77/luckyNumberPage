@@ -115,6 +115,12 @@ const CALCULATORS = [
     desc: "평균 매입가·수익률 계산",
   },
   {
+    href: "/calc/resignation",
+    emoji: "📦",
+    title: "퇴사하면 받는 돈",
+    desc: "퇴직금·연차수당·실업급여 한 번에 + 퇴사 체크리스트",
+  },
+  {
     href: "/calc/severance",
     emoji: "🧳",
     title: "퇴직금 계산기",

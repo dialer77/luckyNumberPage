@@ -479,6 +479,12 @@ export default function AnnualLeavePage() {
             — 두 방식과 퇴사 정산을 글로 정리
           </li>
           <li>
+            <Link href="/calc/resignation" className={link}>
+              퇴사하면 받는 돈 계산기
+            </Link>{" "}
+            — 퇴직금·연차수당·마지막 월급·실업급여를 한 번에
+          </li>
+          <li>
             <Link href="/calc/severance" className={link}>
               퇴직금 계산기
             </Link>{" "}

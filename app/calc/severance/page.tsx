@@ -53,6 +53,10 @@ export default function SeverancePage() {
           <Link href="/calc/annual-leave" className="text-indigo-600 hover:underline">
             연차 계산기
           </Link>
+          로, 퇴직금·연차수당·실업급여를 한 번에 보려면{" "}
+          <Link href="/calc/resignation" className="text-indigo-600 hover:underline">
+            퇴사하면 받는 돈 계산기
+          </Link>
           로 확인하세요.
         </p>
       </div>

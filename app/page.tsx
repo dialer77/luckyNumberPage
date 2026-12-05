@@ -19,6 +19,8 @@ const HIGHLIGHTS = [
   { href: "/stats", emoji: "📊", title: "번호 통계·타점 패턴표", desc: "많이·안 나온 번호와 회차별 타점 한눈에" },
   { href: "/calc/prize", emoji: "🧾", title: "당첨금 실수령 계산기", desc: "세금 떼고 실제로 받는 금액" },
   { href: "/calc/take-home", emoji: "💵", title: "연봉 실수령액 계산기", desc: "4대보험·세금 뗀 월급" },
+  { href: "/calc/annual-leave", emoji: "🌴", title: "연차 계산기", desc: "입사일 vs 회계연도(1월) 기준, 퇴사 시 연차수당" },
+  { href: "/calc/resignation", emoji: "📦", title: "퇴사하면 받는 돈", desc: "퇴직금·연차수당·실업급여 한 번에" },
   { href: "/invest", emoji: "📉", title: "그때샀으면", desc: "그때 주식·코인 샀으면 지금 얼마?" },
 ];
 
