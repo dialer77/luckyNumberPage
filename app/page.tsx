@@ -153,6 +153,20 @@ export default async function HomePage() {
         </p>
       </section>
 
+      {/* ── 시즌: 연말정산(12~2월). 3월에 내리거나 다음 귀속 연도로 바꿀 것 ── */}
+      <Link
+        href="/calc/year-end-tax"
+        className="flex items-center gap-3 rounded-2xl bg-gradient-to-r from-indigo-600 to-violet-600 p-5 text-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
+      >
+        <span className="text-3xl">🧮</span>
+        <div>
+          <div className="font-bold">2026 연말정산, 얼마 돌려받을까?</div>
+          <div className="mt-0.5 text-sm text-indigo-100">
+            카드·연금저축·월세를 넣으면 환급 예상액을 미리 계산해 드려요 →
+          </div>
+        </div>
+      </Link>
+
       {/* ── 이런 걸 할 수 있어요 (인기 기능) ── */}
       <section className="space-y-3">
         <h2 className="text-sm font-semibold text-slate-500">이런 걸 할 수 있어요</h2>

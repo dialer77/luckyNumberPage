@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 // 코드 기준으로 작성한 문서입니다. 아래 파일의 기준이 바뀌면 이 페이지도 함께 고치세요.
 //   로또: app/api/cron/lotto/route.ts, lib/lotto-live.ts, lib/lotto-data.ts(calcTax)
 //   투자: lib/real-prices.ts, lib/coin-prices.ts, lib/stock-prices.ts, lib/invest-data.ts, lib/dividend-data.ts
-//   계산기: lib/salary.ts, lib/inflation.ts, lib/loan.ts, lib/salary-rank.ts, lib/wage-by-age.ts, app/calc/*Calculator.tsx
+//   계산기: lib/salary.ts, lib/year-end-tax.ts, lib/inflation.ts, lib/loan.ts, lib/salary-rank.ts, lib/wage-by-age.ts, app/calc/*Calculator.tsx
 const SUMMARY: { feature: string; source: string; kind: string }[] = [
   {
     feature: "로또 당첨번호·당첨금",
@@ -273,6 +273,16 @@ export default function DataSourcesPage() {
             소득세의 10%입니다. 보험료·연금보험료 소득공제 같은 그 밖의 공제와
             건강보험 상·하한은 생략해 실제보다 세금이 조금 많게 나올 수 있습니다. 이직 연봉
             계산기도 같은 식으로 두 연봉의 실수령액을 비교합니다.
+          </li>
+          <li>
+            <strong>연말정산 환급</strong>: 2026년 귀속 소득세법·조세특례제한법(국가법령정보센터
+            원문) 순서대로 계산합니다. 총급여 → 근로소득공제(한도 2,000만원) → 인적·국민연금·건강·고용보험료·
+            주택청약·신용카드 등 소득공제(2026년 자녀 수별 카드 한도 포함) → 기본세율 → 근로소득·자녀·연금계좌·
+            보험·의료비·교육비·기부금·월세·고향사랑·결혼 세액공제 → 결정세액이며, 표준세액공제(13만원)와 특별공제
+            중 세금이 적은 쪽을 고르고 지방소득세는 결정세액의 10%입니다. 4대보험 기본값은 위 실수령액 계산기와 같은
+            2026년 요율로 구합니다. 기납부세액을 모를 때의 추정값은 소득세법 시행령 별표2 근로소득
+            간이세액표(2026.2.27 개정)의 작성 기준을 재현해 구하며, 원표와 월 수천 원 이내로 맞습니다. 한 회사에서
+            1년 근무한 경우만 다루고 중도 입사·주택자금 공제·중소기업 취업자 감면 등은 넣지 않았습니다.
           </li>
           <li>
             <strong>적금·예금</strong>: 단리 기준입니다. 적금 이자는 월 납입액 ×

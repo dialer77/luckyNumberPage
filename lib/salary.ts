@@ -16,7 +16,8 @@ export const INSURANCE_2026 = {
   employment: 0.009,
 } as const;
 
-function insuranceOf(taxableAnnual: number) {
+/** 연 과세급여 → 4대보험 근로자 부담분(연). 연말정산 계산기(lib/year-end-tax.ts)도 기본값으로 쓴다. */
+export function insuranceOf(taxableAnnual: number) {
   const r = INSURANCE_2026;
   const monthly = taxableAnnual / 12;
   const pension = Math.round(Math.min(monthly, r.pensionMonthlyCap) * r.pension * 12);
@@ -26,8 +27,9 @@ function insuranceOf(taxableAnnual: number) {
   return { pension, health, longTermCare, employment, total: pension + health + longTermCare + employment };
 }
 
-// 근로소득공제 (총급여 구간별)
-function earnedIncomeDeduction(gross: number): number {
+// 근로소득공제 (총급여 구간별). 법정 한도 2천만원(소득세법 제47조①)은 여기서 걸지 않으므로
+// 연말정산 계산기는 Math.min(…, 20_000_000)을 따로 적용한다(총급여 약 3억 6,250만원 초과에서만 차이).
+export function earnedIncomeDeduction(gross: number): number {
   if (gross <= 5_000_000) return gross * 0.7;
   if (gross <= 15_000_000) return 3_500_000 + (gross - 5_000_000) * 0.4;
   if (gross <= 45_000_000) return 7_500_000 + (gross - 15_000_000) * 0.15;
@@ -59,7 +61,7 @@ function incomeTax(base: number): { tax: number; rate: number } {
 }
 
 // 근로소득세액공제 (산출세액을 줄여줌) — 총급여별 한도 근사
-function taxCredit(computedTax: number, gross: number): { credit: number; raw: number; cap: number } {
+export function taxCredit(computedTax: number, gross: number): { credit: number; raw: number; cap: number } {
   const credit =
     computedTax <= 1_300_000
       ? computedTax * 0.55

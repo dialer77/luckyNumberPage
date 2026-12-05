@@ -222,6 +222,12 @@ export default function TakeHomePage() {
         <h2 className={h2}>함께 보면 좋은 글</h2>
         <ul className="mt-2 space-y-1.5">
           <li>
+            <Link href="/calc/year-end-tax" className={link}>
+              2026 연말정산 계산기
+            </Link>{" "}
+            — 내년 1월 환급 예상액 미리 계산
+          </li>
+          <li>
             <Link href="/calc/salary-rank" className={link}>
               내 연봉 상위 몇 %?
             </Link>{" "}

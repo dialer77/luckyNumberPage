@@ -49,6 +49,12 @@ const CALCULATORS = [
     desc: "원금이 복리로 불어나면 얼마?",
   },
   {
+    href: "/calc/year-end-tax",
+    emoji: "🧮",
+    title: "2026 연말정산 계산기",
+    desc: "카드·연금저축·월세 넣고 환급 예상액 미리 보기",
+  },
+  {
     href: "/calc/take-home",
     emoji: "💵",
     title: "연봉 실수령액 계산기",

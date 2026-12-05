@@ -245,7 +245,11 @@ export default function SalaryTablePage() {
           </li>
           <li>
             회사가 매달 떼는 소득세는 간이세액표 기준이라 이 표와 월별로 다를 수 있고, 그
-            차이는 연말정산에서 정산됩니다.
+            차이는 연말정산에서 정산됩니다. 내 공제로 얼마를 돌려받을지는{" "}
+            <Link href="/calc/year-end-tax" className={link}>
+              2026 연말정산 계산기
+            </Link>
+            에서 미리 계산해 볼 수 있어요.
           </li>
           <li>
             4대보험 요율과 세법은 해마다 바뀝니다. 이 표는 2026년 기준 근사값으로
