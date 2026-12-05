@@ -247,7 +247,7 @@ export default function TakeHomePage() {
           </li>
           <li>
             <Link href="/guide/year-end-tax" className={link}>
-              연말정산, &lsquo;13월의 월급&rsquo; 만드는 기초
+              2026 연말정산 총정리 — 달라진 점과 환급 늘리는 법
             </Link>{" "}
             — 공제를 챙겨 세금을 돌려받는 법
           </li>

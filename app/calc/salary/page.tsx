@@ -217,7 +217,7 @@ export default function SalaryCalcPage() {
           </li>
           <li>
             <Link href="/guide/year-end-tax" className={link}>
-              연말정산, &lsquo;13월의 월급&rsquo; 만드는 기초
+              2026 연말정산 총정리 — 달라진 점과 환급 늘리는 법
             </Link>{" "}
             — 매달 뗀 세금이 어떻게 정산되는지
           </li>
