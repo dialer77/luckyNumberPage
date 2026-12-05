@@ -175,7 +175,7 @@ export default function DataSourcesPage() {
           때문에 실제 지급액과 소액 차이가 날 수 있으며, 세법이 바뀌면 결과도
           달라집니다. 자세한 설명은{" "}
           <Link href="/guide/lotto-tax" className={link}>
-            로또 당첨금 세금과 실수령액 완벽 정리
+            로또 세금·실수령액 총정리
           </Link>
           에 있습니다.
         </p>

@@ -22,9 +22,19 @@ const HIGHLIGHTS = [
   { href: "/invest", emoji: "📉", title: "그때샀으면", desc: "그때 주식·코인 샀으면 지금 얼마?" },
 ];
 
+// 내 위치 확인·한눈에 보는 표 (공식 원자료·전 회차 데이터로 만든 페이지 — 새 페이지 색인·순위에 홈 링크가 가장 효과적)
+const RANKS_AND_TABLES = [
+  { href: "/calc/salary-rank", emoji: "🏆", title: "내 연봉 상위 몇 %?", desc: "국세청 2024년 자료로 본 전국 직장인 순위" },
+  { href: "/calc/salary-by-age", emoji: "👥", title: "내 월급, 내 나이대에서 상위 몇 %?", desc: "20대~60대 나이대별 중위·평균 월급과 비교" },
+  { href: "/lotto/what-if", emoji: "🕰️", title: "내 번호로 1회부터 샀다면?", desc: "역대 전 회차로 계산한 당첨 성적과 회수율" },
+  { href: "/calc/salary-table", emoji: "📋", title: "2026 연봉 실수령액 표", desc: "연봉 2천만~1억 5천만원 월 실수령 한눈에" },
+  { href: "/calc/prize-table", emoji: "🧾", title: "로또 당첨금 실수령액 표", desc: "1억~100억 세후 금액과 실효세율" },
+  { href: "/calc/savings-table", emoji: "📅", title: "적금·예금 이자 계산표", desc: "월 납입액·기간·금리별 세후 이자" },
+];
+
 // 대표 가이드 (색인된 콘텐츠로 내부링크)
 const TOP_GUIDES = [
-  { href: "/guide/lotto-tax", label: "로또 당첨금 세금과 실수령액 완벽 정리" },
+  { href: "/guide/lotto-tax", label: "로또 세금·실수령액 총정리 — 1등·2등·3등 실제로 얼마 받나" },
   { href: "/guide/lotto-claim-process", label: "로또 1등 당첨되면? 수령 절차 총정리" },
   { href: "/guide/compound-interest", label: "복리의 힘: 왜 빨리 시작할수록 유리한가" },
   { href: "/guide/salary-net-pay", label: "연봉 실수령액, 왜 생각보다 적을까?" },
@@ -148,6 +158,26 @@ export default async function HomePage() {
         <h2 className="text-sm font-semibold text-slate-500">이런 걸 할 수 있어요</h2>
         <div className="grid gap-3 sm:grid-cols-2">
           {HIGHLIGHTS.map((h) => (
+            <Link
+              key={h.href}
+              href={h.href}
+              className="flex items-start gap-3 rounded-xl bg-white p-4 shadow-sm ring-1 ring-slate-100 transition hover:-translate-y-0.5 hover:shadow-md hover:ring-indigo-200"
+            >
+              <span className="text-2xl">{h.emoji}</span>
+              <div>
+                <div className="font-semibold">{h.title}</div>
+                <div className="mt-0.5 text-sm text-slate-500">{h.desc}</div>
+              </div>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      {/* ── 내 위치 확인·한눈에 보는 표 ── */}
+      <section className="space-y-3">
+        <h2 className="text-sm font-semibold text-slate-500">📌 내 위치 확인 · 한눈에 보는 표</h2>
+        <div className="grid gap-3 sm:grid-cols-2">
+          {RANKS_AND_TABLES.map((h) => (
             <Link
               key={h.href}
               href={h.href}

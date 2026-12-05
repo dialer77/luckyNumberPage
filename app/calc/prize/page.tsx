@@ -256,7 +256,7 @@ export default async function PrizeCalcPage() {
           </li>
           <li>
             <Link href="/guide/lotto-tax" className={link}>
-              로또 당첨금 세금과 실수령액 완벽 정리
+              로또 세금·실수령액 총정리
             </Link>{" "}
             — 분리과세, 소액 비과세, 수령 기한까지
           </li>

@@ -3,9 +3,9 @@ import Link from "next/link";
 import Faq from "../components/Faq";
 
 export const metadata: Metadata = {
-  title: "머니계산기 — 당첨금 실수령·복리 계산",
+  title: "머니계산기 — 연봉 실수령액·연봉 순위·당첨금 세금·적금 이자 계산",
   description:
-    "로또 당첨금 세후 실수령액, 복리 이자 등 돈과 관련된 계산기 모음.",
+    "연봉 실수령액과 2026 실수령액 표, 내 연봉 상위 몇 %, 나이대별 월급 순위, 로또 당첨금 세금, 적금·예금 이자, 퇴직금, 대출 원리금까지 돈 계산기와 계산표를 한곳에 모았습니다.",
   alternates: { canonical: "/calc" },
 };
 

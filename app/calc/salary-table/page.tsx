@@ -6,7 +6,7 @@ import { calcTakeHome, wonFull, INSURANCE_2026 } from "@/lib/salary";
 export const metadata: Metadata = {
   title: "2026 연봉 실수령액 표 — 2천만원~1억 5천만원 월급 한눈에",
   description:
-    "연봉 2,000만원부터 1억 5,000만원까지 100만원 단위로 2026년 4대보험·소득세를 뗀 월 실수령액과 실수령률을 표로 정리했습니다. 본인 1인, 비과세 식대 월 20만원 기준.",
+    "연봉 2,000만원부터 1억 5,000만원까지 100만원 단위로 2026년 4대보험·소득세를 뗀 월 실수령액과 실수령률을 표로 정리했습니다. 세후 월 300만원·400만원이 되려면 연봉이 얼마인지 거꾸로 보는 표도 있습니다. 본인 1인, 비과세 식대 월 20만원 기준.",
   keywords: ["연봉 실수령액 표", "2026 연봉 실수령액", "연봉별 월급", "세후 월급 표", "연봉 실수령액"],
   alternates: { canonical: "/calc/salary-table" },
 };
@@ -48,6 +48,24 @@ const ROWS_BY_BAND = BANDS.map((start) => ({
 }));
 const SUMMARY = [30, 40, 50, 60, 70, 80, 100, 120, 150].map((m) => row(m * 1_000_000));
 
+// 거꾸로 보기: 월 실수령이 이만큼 되려면 연봉이 얼마여야 하나 (실수령은 연봉에 대해 단조 증가 → 이분 탐색, 1만원 단위 올림)
+function salaryForMonthlyNet(targetNet: number): number {
+  let lo = 0;
+  let hi = 1_000_000_000;
+  while (hi - lo > 10_000) {
+    const mid = Math.floor((lo + hi) / 2);
+    if (calcTakeHome(mid, MEAL).monthlyNet >= targetNet) hi = mid;
+    else lo = mid;
+  }
+  return Math.ceil(hi / 10_000) * 10_000;
+}
+const REVERSE = [200, 250, 300, 350, 400, 450, 500, 600, 700].map((man) => {
+  const salary = salaryForMonthlyNet(man * 10_000);
+  return { net: man * 10_000, salary, monthlyGross: Math.round(salary / 12) };
+});
+
+const rev300 = REVERSE.find((r) => r.net === 3_000_000)!;
+const rev400 = REVERSE.find((r) => r.net === 4_000_000)!;
 const r3 = row(30_000_000);
 const r5 = row(50_000_000);
 const r10 = row(100_000_000);
@@ -64,6 +82,10 @@ const FAQ = [
   {
     q: "연봉이 같아도 실수령이 달라지나요?",
     a: "네. 비과세 수당(식대·자가운전보조금 등)이 많을수록, 부양가족과 각종 공제가 많을수록 실수령이 늘어납니다. 내 조건으로 계산하려면 연봉 실수령액 계산기에서 식대 등 비과세액을 바꿔 넣어 보세요.",
+  },
+  {
+    q: "세후 월 300만원을 받으려면 연봉이 얼마여야 하나요?",
+    a: `이 표의 조건(본인 1인, 비과세 식대 월 20만원)으로는 연봉 약 ${wonFull(rev300.salary)}부터 월 실수령이 300만원을 넘습니다. 세후 월 400만원은 연봉 약 ${wonFull(rev400.salary)}부터입니다. 부양가족 공제가 있으면 필요한 연봉은 조금 낮아집니다.`,
   },
   {
     q: "연봉 1억원이면 월급은 얼마인가요?",
@@ -157,6 +179,35 @@ export default function SalaryTablePage() {
         <p className="mt-3 text-xs text-slate-400">
           월 세전 = 연봉 ÷ 12. 4대보험·세금은 1년 치를 12로 나눈 월평균입니다.
         </p>
+      </section>
+
+      {/* 거꾸로 보기: 월 실수령 → 연봉 */}
+      <section className={card}>
+        <h2 className={h2}>거꾸로 보기 — 월 실수령이 이만큼이면 연봉은?</h2>
+        <p className="mt-2">
+          &lsquo;세후 월 300만원 받으려면 연봉이 얼마여야 하지?&rsquo;를 같은 조건(본인 1인, 비과세 식대
+          월 20만원)으로 거꾸로 계산했습니다. 연봉은 1만원 단위로 올림한 값입니다.
+        </p>
+        <div className="mt-3 overflow-x-auto rounded-lg ring-1 ring-slate-100">
+          <table className="w-full text-sm">
+            <thead className="bg-slate-50 text-slate-500">
+              <tr>
+                <th className={`${th} text-left`}>월 실수령</th>
+                <th className={`${th} text-right`}>필요한 연봉</th>
+                <th className={`${th} text-right`}>월 세전</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100 bg-white">
+              {REVERSE.map((r) => (
+                <tr key={r.net}>
+                  <td className="px-3 py-1.5 font-medium whitespace-nowrap text-slate-700">{wonFull(r.net)}</td>
+                  <td className={`${td} font-semibold text-indigo-600`}>{wonFull(r.salary)}</td>
+                  <td className={td}>{wonFull(r.monthlyGross)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </section>
 
       {/* 구간 바로가기 */}
