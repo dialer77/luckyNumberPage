@@ -49,7 +49,11 @@ export default function SeverancePage() {
           <Link href="/calc/severance-table" className="text-indigo-600 hover:underline">
             2026 퇴직금 계산표
           </Link>
-          에 정리해 두었습니다.
+          에 정리해 두었습니다. 퇴사할 때 남은 연차와 연차수당은{" "}
+          <Link href="/calc/annual-leave" className="text-indigo-600 hover:underline">
+            연차 계산기
+          </Link>
+          로 확인하세요.
         </p>
       </div>
       <Faq items={FAQ} />

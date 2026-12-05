@@ -121,6 +121,12 @@ const CALCULATORS = [
     desc: "근속·급여로 예상 퇴직금",
   },
   {
+    href: "/calc/annual-leave",
+    emoji: "🌴",
+    title: "연차 계산기",
+    desc: "입사일 기준 vs 회계연도(1월) 기준, 퇴사 시 연차수당",
+  },
+  {
     href: "/calc/severance-table",
     emoji: "📑",
     title: "퇴직금 계산표",
