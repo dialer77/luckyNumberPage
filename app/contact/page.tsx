@@ -21,10 +21,10 @@ export default function ContactPage() {
       <p className="rounded-lg bg-white p-4 shadow-sm ring-1 ring-slate-100">
         📧 이메일:{" "}
         <a
-          href="mailto:dialer1993@gmail.com"
+          href="mailto:smm1@naver.com"
           className="font-medium text-indigo-600 hover:underline"
         >
-          dialer1993@gmail.com
+          smm1@naver.com
         </a>
       </p>
 
