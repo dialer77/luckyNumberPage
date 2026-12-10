@@ -8,7 +8,8 @@ export const metadata: Metadata = {
 };
 
 // 실제 사용 중인 도구 기준으로 작성:
-// Google AdSense(광고 쿠키), Vercel Analytics/Speed Insights(익명 통계),
+// Google AdSense(광고 쿠키), Google Search Console(검색 집계),
+// (2026-12-10 자체 서버로 옮기며 Vercel Analytics/Speed Insights 제거)
 // localStorage(내 번호 저장), Upstash Redis(로또·시세 데이터 캐시 — 이용자 정보는 저장하지 않음).
 // (2026-11-24 오늘의 랭킹 삭제로 닉네임 저장·lastPlayed 쿠키 없음)
 // 도구를 추가·변경하면 이 문서와 시행일을 함께 갱신하세요.
@@ -101,10 +102,7 @@ export default function PrivacyPage() {
       <section className="space-y-1">
         <h2 className={h2}>4. 접속 통계</h2>
         <p>
-          서비스 개선을 위해 Vercel Web Analytics와 Speed Insights를
-          사용합니다. 이 도구는 쿠키를 사용하지 않으며, 페이지 조회수·유입
-          경로·로딩 속도 같은 익명 통계만 집계합니다. 또한 Google Search
-          Console을 통해 검색 노출·클릭 같은 집계 데이터를 확인하며, 이
+          서비스 개선을 위해 Google Search Console을 통해 검색 노출·클릭 같은 집계 데이터를 확인하며, 이
           데이터에는 개별 이용자를 식별하는 정보가 포함되지 않습니다.
         </p>
       </section>
@@ -146,7 +144,7 @@ export default function PrivacyPage() {
         </p>
       </section>
 
-      <p className="text-sm text-slate-400">시행일: 2026-11-24 (최초 시행 2026-07-03)</p>
+      <p className="text-sm text-slate-400">시행일: 2026-12-10 (최초 시행 2026-07-03)</p>
     </article>
   );
 }
