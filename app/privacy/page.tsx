@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 // 실제 사용 중인 도구 기준으로 작성:
 // Google AdSense(광고 쿠키), Google Search Console(검색 집계),
 // (2026-12-10 자체 서버로 옮기며 Vercel Analytics/Speed Insights 제거)
-// localStorage(내 번호 저장), Upstash Redis(로또·시세 데이터 캐시 — 이용자 정보는 저장하지 않음).
+// localStorage(내 번호 저장), 자체 서버 DB(로또·시세 데이터 캐시 — 이용자 정보는 저장하지 않음. 2026-12-11 Upstash 에서 옮김).
 // (2026-11-24 오늘의 랭킹 삭제로 닉네임 저장·lastPlayed 쿠키 없음)
 // 도구를 추가·변경하면 이 문서와 시행일을 함께 갱신하세요.
 export default function PrivacyPage() {
@@ -111,8 +111,8 @@ export default function PrivacyPage() {
         <h2 className={h2}>5. 제3자 제공 및 처리 위탁</h2>
         <p>
           사이트는 이용자의 정보를 판매하거나 법령에 근거한 경우를 제외하고
-          제3자에게 제공하지 않습니다. 서비스 운영을 위해 호스팅(Vercel),
-          데이터 저장(Upstash), 광고(Google) 서비스를 이용하며, 각 사업자는
+          제3자에게 제공하지 않습니다. 서비스 운영을 위해 네트워크 전송(Cloudflare),
+          광고(Google) 서비스를 이용하며, 각 사업자는
           자체 개인정보처리방침에 따라 정보를 처리합니다.
         </p>
       </section>
@@ -144,7 +144,7 @@ export default function PrivacyPage() {
         </p>
       </section>
 
-      <p className="text-sm text-slate-400">시행일: 2026-12-10 (최초 시행 2026-07-03)</p>
+      <p className="text-sm text-slate-400">시행일: 2026-12-11 (최초 시행 2026-07-03)</p>
     </article>
   );
 }
