@@ -41,7 +41,7 @@
 
 - **Next.js 16** (App Router, Turbopack) · **TypeScript** · **Tailwind CSS v4**
 - **Vercel** 배포 (서울 리전 `icn1`, ISR)
-- **Upstash Redis** — 랭킹·시세 캐시·로또 데이터
+- **로컬 SQLite** (`LOCAL_KV_PATH`, 미니PC) / **Upstash Redis** (Vercel 예비) — 시세 캐시·로또 데이터 (`lib/redis.ts`)
 - **CoinGecko / Twelve Data** — 코인·주식·금 실시간 시세
 - 공유 카드(OG 이미지) 동적 생성 · sitemap/robots · JSON-LD(FAQ·Article) SEO
 
@@ -66,7 +66,7 @@ npm run build    # 프로덕션 빌드
 ### 로또 데이터 수집
 
 동행복권 API는 데이터센터 IP를 차단하므로 서버에서 직접 수집할 수 없습니다.
-한국 가정용 IP(개인 PC)에서 아래 스크립트를 실행해 Upstash에 적재합니다.
+한국 가정용 IP(개인 PC)에서 아래 스크립트를 실행해 Upstash에 적재합니다. (평소 새 회차는 매일 cron 이 저장하므로 백필은 전 회차를 다시 채울 때만. 미니PC 로컬 DB 로는 `node scripts/kv-import-upstash.mjs kv.sqlite` 후 `C:\sites\lucky\data\` 에 업로드)
 
 ```bash
 node --env-file=.env scripts/backfill-lotto.mjs
